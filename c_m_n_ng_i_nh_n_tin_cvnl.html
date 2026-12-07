@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cảm ơn người nhắn tin với tôi ở cvnl :></title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts hỗ trợ tiếng Việt mượt mà: Quicksand & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Tải FontAwesome cho các icon dễ thương -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tải thư viện Canvas Confetti cho hiệu ứng pháo giấy/trái tim khi bấm nút -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Cấu hình font chữ chính */
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            /* Nền gradient pastel chuyển màu nhẹ nhàng */
+            background: linear-gradient(-45deg, #ffe4e6, #fce7f3, #e0e7ff, #dcfce7);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        h1, h2, h3, .font-title {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Hiệu ứng kính mờ (Glassmorphism) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 20px 40px -15px rgba(244, 114, 182, 0.2), 0 0 20px rgba(255, 255, 255, 0.6) inset;
+        }
+
+        /* Hiệu ứng lơ lửng nhẹ cho thẻ chính */
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .floating-card {
+            animation: floatCard 6s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng trái tim & ngôi sao bay nền */
+        .floating-particle {
+            position: fixed;
+            bottom: -50px;
+            pointer-events: none;
+            z-index: 0;
+            animation: riseUp linear forwards;
+            opacity: 0.7;
+        }
+
+        @keyframes riseUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.75;
+            }
+            85% {
+                opacity: 0.75;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Hiệu ứng rung nhẹ khi nhận ôm */
+        @keyframes hugBounce {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.06) rotate(-2deg); }
+            50% { transform: scale(1.08) rotate(2deg); }
+            75% { transform: scale(1.04) rotate(-1deg); }
+        }
+        .hug-animation {
+            animation: hugBounce 0.6s ease-in-out;
+        }
+
+        /* Hiệu ứng mờ dần hiện ra cho lời nhắn */
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        .animate-message {
+            animation: fadeInScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Tùy chỉnh thanh cuộn */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(244, 114, 182, 0.4);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-slate-700 relative selection:bg-pink-200 selection:text-pink-900">
+
+    <!-- Container chứa các hạt bay lơ lửng (Tim, Sao) -->
+    <div id="particles-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- Nội dung chính -->
+    <main class="w-full max-w-lg z-10 my-auto">
+        <!-- Thẻ thư chính -->
+        <div id="main-card" class="glass-card rounded-3xl p-6 sm:p-10 text-center transition-all duration-300 floating-card relative overflow-hidden">
+            
+            <!-- Trang trí góc trên -->
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold tracking-wide bg-pink-100/90 text-pink-600 border border-pink-200 shadow-sm">
+                    <i class="fa-solid fa-paper-plane text-pink-500"></i>
+                    Gửi người lạ từng quen trên CVNL
+                </span>
+            </div>
+
+            <!-- Biểu tượng hộp thư / trái tim dễ thương -->
+            <div class="relative w-20 h-20 mx-auto mb-5 flex items-center justify-center">
+                <div class="absolute inset-0 bg-gradient-to-tr from-pink-300 to-purple-300 rounded-full blur-md opacity-60 animate-pulse"></div>
+                <div class="relative w-18 h-18 bg-white rounded-full p-4 shadow-md flex items-center justify-center border-2 border-pink-100">
+                    <span class="text-4xl select-none" role="img" aria-label="envelope">💌</span>
+                </div>
+            </div>
+
+            <!-- Tiêu đề chính theo yêu cầu -->
+            <h1 class="font-title text-2xl sm:text-3xl md:text-4xl font-bold text-slate-800 leading-snug mb-4 tracking-tight">
+                Cảm ơn người nhắn tin với tôi ở <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-500">cvnl :></span>
+            </h1>
+
+            <!-- Đoạn mở đầu ấm áp -->
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6 px-1">
+                Giữa hàng ngàn cuộc trò chuyện lướt qua vội vã nơi thế giới ẩn danh, cảm ơn cậu vì đã dừng lại, lắng nghe và chia sẻ cùng tớ những câu chuyện thật dễ thương.
+            </p>
+
+            <!-- Khu vực Hộp Thư Bí Mật (Hiển thị lời nhắn ngẫu nhiên) -->
+            <div class="bg-white/80 rounded-2xl p-5 mb-6 border border-pink-100/80 shadow-inner relative min-h-[130px] flex flex-col justify-center items-center">
+                <div class="absolute -top-3 left-4 bg-gradient-to-r from-pink-400 to-rose-400 text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow-sm flex items-center gap-1">
+                    <i class="fa-solid fa-envelope-open-text"></i> Hộp thư nhỏ cho cậu
+                </div>
+
+                <!-- Nội dung lời nhắn -->
+                <div id="message-display" class="animate-message text-slate-700 text-sm sm:text-base font-medium leading-relaxed italic mt-1">
+                    "Bấm vào nút <span class="text-pink-500 font-bold not-italic">Nhận lời nhắn bí mật</span> bên dưới để mở những mảnh giấy nhỏ tớ viết riêng cho cậu nhé! ✨"
+                </div>
+
+                <!-- Chỉ số lời nhắn -->
+                <div id="message-counter" class="text-[11px] text-slate-400 mt-3 font-semibold">
+                    Chưa mở mảnh giấy nào (0/8)
+                </div>
+            </div>
+
+            <!-- Các nút tương tác chính -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-stretch sm:items-center">
+                <!-- Nút 1: Nhận lời nhắn bí mật -->
+                <button id="btn-secret" onclick="openSecretMessage()" class="flex-1 group relative inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-pink-400 via-rose-400 to-pink-500 hover:from-pink-500 hover:to-rose-500 shadow-lg shadow-pink-200 hover:shadow-pink-300 active:scale-95 transition-all duration-200 cursor-pointer">
+                    <i class="fa-solid fa-wand-magic-sparkles group-hover:rotate-12 transition-transform"></i>
+                    <span>Nhận lời nhắn bí mật</span>
+                </button>
+
+                <!-- Nút 2: Gửi lại một cái ôm -->
+                <button id="btn-hug" onclick="sendWarmHug()" class="flex-1 group inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 shadow-sm hover:shadow active:scale-95 transition-all duration-200 cursor-pointer">
+                    <span class="text-lg group-hover:scale-125 transition-transform">🫂</span>
+                    <span>Gửi lại một cái ôm</span>
+                </button>
+            </div>
+
+            <!-- Thanh đếm lượt ôm & nút phụ -->
+            <div class="mt-6 pt-4 border-t border-pink-100/80 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <div class="flex items-center gap-1.5 bg-white/60 px-3 py-1.5 rounded-full border border-pink-100">
+                    <i class="fa-solid fa-heart text-rose-400 animate-pulse"></i>
+                    <span>Đã gửi <strong id="hug-count" class="text-rose-500 font-bold">0</strong> cái ôm ấm áp</span>
+                </div>
+
+                <button onclick="openWriteModal()" class="inline-flex items-center gap-1.5 text-violet-500 hover:text-violet-700 font-semibold px-3 py-1.5 rounded-full hover:bg-violet-50 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-pen-nib"></i>
+                    <span>Viết hồi âm nhỏ</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer nhỏ xinh -->
+        <footer class="text-center mt-5 text-xs text-slate-500/90 font-medium">
+            <p>Chúc cậu một ngày thật dịu dàng và nhiều niềm vui 🌸</p>
+        </footer>
+    </main>
+
+    <!-- Thông báo nổi (Toast) thay thế cho alert() -->
+    <div id="toast-notification" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-4">
+        <div class="bg-white/95 backdrop-blur-md border-2 border-pink-200 text-slate-700 px-5 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-sm font-semibold">
+            <span id="toast-icon" class="text-xl">🫂</span>
+            <span id="toast-text">Tớ đã nhận được cái ôm siêu ấm áp từ cậu rồi!</span>
+        </div>
+    </div>
+
+    <!-- Modal viết hồi âm nhỏ (Tương tác thêm cho người nhận) -->
+    <div id="reply-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/30 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-pink-100 animate-message">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-title text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <span class="text-xl">🌷</span> Để lại lời nhắn nhỏ
+                </h3>
+                <button onclick="closeWriteModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">
+                Viết một điều gì đó dễ thương để giữ lại kỷ niệm hoặc chụp màn hình gửi lại cho tớ trên CVNL nhé :>
+            </p>
+            <textarea id="reply-input" rows="3" placeholder="Ví dụ: Cảm ơn cậu nha, nói chuyện với cậu vui lắm á..." class="w-full rounded-2xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none p-3.5 text-sm text-slate-700 bg-pink-50/30 resize-none mb-4"></textarea>
+            
+            <div class="flex gap-2 justify-end">
+                <button onclick="closeWriteModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 cursor-pointer">
+                    Đóng
+                </button>
+                <button onclick="submitReply()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-pink-400 to-violet-400 hover:from-pink-500 hover:to-violet-500 shadow-md cursor-pointer">
+                    Hiển thị lên thẻ ✨
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách các lời nhắn dễ thương, chân thành dành cho bạn chat CVNL
+        const secretMessages = [
+            "Cảm ơn cậu vì đã không 'End chat' vội vàng, mà đã ở lại trò chuyện cùng tớ thật vui! :>",
+            "Dù chúng mình chỉ là những người lạ ẩn danh trên CVNL, nhưng sự tử tế của cậu đã làm ngày hôm nay của tớ ấm áp hơn rất nhiều. 🌷",
+            "Mong rằng ngoài kia có mệt mỏi thế nào, cậu vẫn luôn giữ được sự đáng yêu và lạc quan như lúc nhắn tin với tớ nhé! ✨",
+            "Nếu một ngày nào đó vô tình gặp lại nhau trên CVNL lần nữa, nhớ nhận ra nhau qua chiếc web nhỏ này nha! 💌",
+            "Cảm ơn cậu vì những câu chuyện phiếm không đầu không cuối nhưng lại khiến tớ cười tủm tỉm suốt cả buổi. 😊",
+            "Chúc cậu ngủ ngon (nếu cậu đang đọc lúc tối muộn) và có một ngày thật rực rỡ (nếu cậu đang đọc vào ban ngày)! ☀️🌙",
+            "Thế giới rộng lớn thật đấy, cảm ơn thuật toán ngẫu nhiên của CVNL đã ghép đôi tớ với một người dễ thương như cậu! 🍀",
+            "Tớ không biết cậu là ai, ở đâu, nhưng tớ thật lòng mong mọi điều tốt đẹp nhất sẽ luôn đến với cậu. Cố lên nha! 💖"
+        ];
+
+        let currentIndex = -1;
+        let hugCount = 0;
+        let toastTimeout;
+
+        // Hàm mở lời nhắn bí mật tiếp theo
+        function openSecretMessage() {
+            const displayEl = document.getElementById('message-display');
+            const counterEl = document.getElementById('message-counter');
+
+            // Chuyển sang lời nhắn kế tiếp (xoay vòng)
+            currentIndex = (currentIndex + 1) % secretMessages.length;
+            const message = secretMessages[currentIndex];
+
+            // Reset animation để chạy lại hiệu ứng mượt mà
+            displayEl.classList.remove('animate-message');
+            void displayEl.offsetWidth; // Trigger reflow
+            displayEl.classList.add('animate-message');
+
+            displayEl.innerHTML = `"${message}"`;
+            counterEl.textContent = `Mảnh giấy số ${currentIndex + 1} / ${secretMessages.length}`;
+
+            // Bắn một chút hiệu ứng nhẹ nhàng
+            triggerMiniConfetti();
+        }
+
+        // Hàm gửi một cái ôm ấm áp
+        function sendWarmHug() {
+            hugCount++;
+            document.getElementById('hug-count').textContent = hugCount;
+
+            // Hiệu ứng rung nhẹ cho thẻ chính
+            const card = document.getElementById('main-card');
+            card.classList.remove('hug-animation');
+            void card.offsetWidth;
+            card.classList.add('hug-animation');
+
+            // Hiển thị thông báo dễ thương
+            const hugMessages = [
+                "Tớ đã nhận được cái ôm siêu ấm áp từ cậu rồi! 🫂",
+                "Ôm lại cậu một cái thật chặt nè! Cảm ơn cậu nhiều lắm :> 💖",
+                "Năng lượng tích cực đã được nạp đầy 100%! ✨",
+                "Cái ôm này đáng yêu quá đi mất, cảm ơn người bạn CVNL! 🌸"
+            ];
+            const randomHugMsg = hugMessages[hugCount % hugMessages.length];
+            showToast("🫂", randomHugMsg);
+
+            // Bắn pháo hoa trái tim pastel
+            triggerHeartConfetti();
+        }
+
+        // Hiển thị Toast notification
+        function showToast(icon, text) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = text;
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3000);
+        }
+
+        // Hiệu ứng pháo giấy nhẹ khi mở thư
+        function triggerMiniConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 25,
+                    spread: 55,
+                    origin: { y: 0.65 },
+                    colors: ['#f472b6', '#c084fc', '#fb7185', '#fde047']
+                });
+            }
+        }
+
+        // Hiệu ứng pháo hoa rực rỡ hơn khi bấm nút Ôm
+        function triggerHeartConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 45,
+                    spread: 75,
+                    origin: { y: 0.6 },
+                    colors: ['#fb7185', '#f472b6', '#e879f9', '#fda4af']
+                });
+            }
+        }
+
+        // Tạo các hạt trái tim / ngôi sao bay lơ lửng ở nền
+        function createFloatingParticle() {
+            const container = document.getElementById('particles-container');
+            if (!container) return;
+
+            const particle = document.createElement('div');
+            const icons = ['💗', '✨', '🌸', '🤍', '⭐', '💌'];
+            const randomIcon = icons[Math.floor(Math.random() * icons.length)];
+
+            particle.className = 'floating-particle select-none';
+            particle.textContent = randomIcon;
+
+            // Vị trí ngang ngẫu nhiên
+            particle.style.left = Math.random() * 100 + 'vw';
+            // Kích thước ngẫu nhiên
+            const size = Math.random() * 14 + 12; // 12px - 26px
+            particle.style.fontSize = size + 'px';
+            // Thời gian bay ngẫu nhiên
+            const duration = Math.random() * 7 + 8; // 8s - 15s
+            particle.style.animationDuration = duration + 's';
+
+            container.appendChild(particle);
+
+            // Xóa phần tử sau khi bay xong để tránh nặng máy
+            setTimeout(() => {
+                particle.remove();
+            }, duration * 1000);
+        }
+
+        // Khởi tạo các hạt bay định kỳ
+        setInterval(createFloatingParticle, 900);
+        // Tạo sẵn vài hạt lúc mới mở trang
+        for (let i = 0; i < 6; i++) {
+            setTimeout(createFloatingParticle, i * 300);
+        }
+
+        // Xử lý Modal viết hồi âm nhỏ
+        function openWriteModal() {
+            const modal = document.getElementById('reply-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('reply-input').focus();
+        }
+
+        function closeWriteModal() {
+            const modal = document.getElementById('reply-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitReply() {
+            const input = document.getElementById('reply-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast("✍️", "Cậu chưa viết gì nè, gõ vài chữ dễ thương nhé!");
+                return;
+            }
+
+            const displayEl = document.getElementById('message-display');
+            const counterEl = document.getElementById('message-counter');
+
+            displayEl.classList.remove('animate-message');
+            void displayEl.offsetWidth;
+            displayEl.classList.add('animate-message');
+
+            // Hiển thị an toàn nội dung người dùng nhập
+            displayEl.textContent = `"${text}"`;
+            counterEl.innerHTML = `<span class="text-violet-500">✨ Hồi âm từ người bạn CVNL ✨</span>`;
+
+            input.value = '';
+            closeWriteModal();
+            triggerHeartConfetti();
+            showToast("💌", "Đã ghim lời nhắn của cậu lên hộp thư!");
+        }
+    </script>
+</body>
+</html>
